@@ -744,7 +744,7 @@ def plotMollview(nside, fig, data, varName, leg, op, xmin, xmax):
 def plotMollview_seasons(nside, data, dbName,
                          yvar='nsn', yleg='N$_{SN}^{z \leq z_{complete}}$',
                          op=np.sum, seasons=[3], timescale='year',
-                         outDir='None',themin=0.0001):
+                         outDir='None',themin=0.0001,numfig=-1):
     """
     Plot Mollview for all seasons
 
@@ -769,6 +769,8 @@ def plotMollview_seasons(nside, data, dbName,
         Timescale (year/season) for the plot.
     outDir: str, optional.
        output dir for figures. The default is 'None'.
+    numfig: int, optional
+       figure num
 
     Returns
     -------
@@ -776,7 +778,7 @@ def plotMollview_seasons(nside, data, dbName,
 
     """
 
-
+    numfigb = numfig
     for season in seasons:
         fig, ax = plt.subplots(figsize=(12, 9))
         ax.axis('off')
@@ -789,12 +791,20 @@ def plotMollview_seasons(nside, data, dbName,
             tit = dbName + ' - {}'.format(season)
         tit += '\n {}'.format(yleg)
         
-        plotMollview(nside, fig, sels, yvar, tit, op, xmin, xmax)
+        print('plot',season,len(sels))
+        if len(sels) > 0:
+            plotMollview(nside, fig, sels, yvar, tit, op, xmin, xmax)
 
         if outDir != 'None':
-            fiName = '{}_{}_{}_{}.png'.format(dbName,yvar,timescale,str(season).zfill(3))
-            fName = '{}/{}'.format(outDir,fiName).replace(" ","_")
+            if numfig == -1:
+                fiName = '{}_{}_{}_{}.png'.format(dbName,yvar,timescale,str(season).zfill(3))
+                fName = '{}/{}'.format(outDir,fiName).replace(" ","_")
+            else:
+                numfigb += 1
+                fiName = 'fig_{}.png'.format(str(numfigb).zfill(3))
+                fName = '{}/{}'.format(outDir,fiName).replace(" ","_")
             plt.savefig(fName)
+            plt.close(fig)
 
 def plot_xy(data, xvar='cadence', xleg='cadence [day]',
             yvar='zcomp', yleg='$z_{complete}$',
