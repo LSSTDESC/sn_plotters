@@ -1018,7 +1018,7 @@ def normalize(sela, dbNorm, dataCol,
     for vvm in ccols:
         colx = '{}_x'.format(vvm)
         coly = '{}_y'.format(vvm)
-        selm[vvm] = k*(selm[colx]-selm[coly])/selm[colx]
+        selm[vvm] = k*(selm[colx]-selm[coly])/selm[coly]
         err_cols_x = 'err_{}_x'.format(vvm)
         err_cols_y = 'err_{}_y'.format(vvm)
         err_cols = 'err_{}'.format(vvm)
