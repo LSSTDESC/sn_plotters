@@ -529,22 +529,22 @@ def normalize(sela, dbNorm, dataCol, vary, vary_std, timescale='year'):
 
     vvm = '{}'.format(vary)
     vvr = '{}'.format(vary_std)
-    ccols = [timescale, dataCol, vvm, vvr, 'dbName_plot']
-    print('ccols', ccols)
+    ccols = [timescale, dataCol, vvm, vvr,'dbName_plot','spectro']
+
     selb = sela[ccols]
 
     ido = selb[dataCol] == dbNorm
     selnorm = selb[ido]
 
-    selm = selb.merge(selnorm, left_on=[timescale], right_on=[timescale])
+    colsm = [timescale,'spectro']
+    selm = selb.merge(selnorm, left_on=colsm, right_on=colsm)
 
     selm[vvm] = 100.*(selm['{}_x'.format(vvm)]-selm['{}_y'.format(vvm)]
                       )/selm['{}_x'.format(vvm)]
     selm[vvr] = 0.
     selm[dataCol] = selm['{}_x'.format(dataCol)]
     selm['dbName_plot'] = selm['dbName_plot_x']
-
-    print('allo', selm.columns)
+    
     return selm
 
 
