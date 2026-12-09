@@ -303,7 +303,7 @@ def save_data(resdf, prior='prior', varx='year', year_max=6):
     # print(selb[['dbName', 'MoM_mean', 'MoM_std']])
 
     selb = selb.sort_values(by=['MoM_mean'])
-    selb[['dbName', 'dbName_plot', 'MoM_mean', 'MoM_std', 'year']].to_csv(
+    selb[['dbName', 'dbName_plot', 'MoM_mean', 'MoM_std', 'year','spectro']].to_csv(
         'smom_final.csv', index=False)
 
     print_latex(selb)
@@ -461,18 +461,37 @@ def plot_allOS_survey(res_csv='smom_final.csv', dbNorm='baseline_v3.4_10yrs',
         ttit = 'ref: {} \n'.format(dbNorm)
     ttit += '{} years'.format(int(data[varx].median())-1)
     fig.suptitle(ttit, color='b')
-    sela = sela.sort_values(by=['MoM_mean'], ascending=False)
-    """
-    pref = '_v3.4_10yrs'
-    sela['dbName'] = sela['dbName'].str.split(pref).str[0]
-    pref = 'v3.4_10yrs'
-    sela['dbName'] = sela['dbName'].str.split(pref).str[0]
-    """
-    ax.plot(sela['dbName_plot'], sela['MoM_mean'], color='k',
-            linestyle='dotted', marker='o', mfc='r', ms=7, lw=3)
+    
+    sela = sela.sort_values(by=['spectro'])
+    spectro_scen = sela['spectro'].unique()
+    
+    nspectro = len(spectro_scen)
+    lstyles = ['solid','dashed','dotted']*3
+    markers = ['o','s','P','p','v','>']
+    ccolors = ['k','r','m','g','b','orange']
+    
+    ls = dict(zip(spectro_scen,lstyles[:nspectro]))
+    mm = dict(zip(spectro_scen,markers[:nspectro]))
+    colors = dict(zip(spectro_scen,ccolors[:nspectro]))
+    
+    
+    for io,spectro in enumerate(spectro_scen):
+        ida = sela['spectro'] == spectro
+        selb = sela[ida]
+        
+        selb = selb.sort_values(by=['MoM_mean'], ascending=False)
+        """
+        pref = '_v3.4_10yrs'
+        sela['dbName'] = sela['dbName'].str.split(pref).str[0]
+        pref = 'v3.4_10yrs'
+        sela['dbName'] = sela['dbName'].str.split(pref).str[0]
+        """
+        ax.plot(selb['dbName_plot'], selb['MoM_mean'], color=colors[spectro],
+                linestyle=ls[spectro], marker=mm[spectro], mfc='None', 
+                ms=7, lw=3,label=spectro)
 
-    plt.setp(ax.get_xticklabels(), rotation=30,
-             ha="right", rotation_mode="anchor", fontsize=12)
+    plt.setp(ax.get_xticklabels(), rotation=20,
+             ha="right", rotation_mode="anchor", fontsize=15)
 
     """
     if dbNorm != '':
@@ -482,7 +501,7 @@ def plot_allOS_survey(res_csv='smom_final.csv', dbNorm='baseline_v3.4_10yrs',
     """
     ax.grid(visible=True)
     ax.set_ylabel(r'{}'.format(legy), fontsize=25)
-
+    ax.legend(frameon=False,fontsize=15)
 
 def normalize(sela, dbNorm, dataCol, vary, vary_std, timescale='year'):
     """
