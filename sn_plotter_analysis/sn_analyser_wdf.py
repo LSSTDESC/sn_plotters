@@ -461,7 +461,7 @@ def plot_summary_wfd_norm(wfda, conf_df,
                           yvar='nsn_cosmo',
                           yvar_err='err_nsn_cosmo',
                           figtit='Cosmology grade WFD sample',
-                          cumul=False, dbNorm='None'):
+                          cumul=False, dbNorm='None',norm_mode='percent'):
     """
     Method to plot nsn vs year
 
@@ -477,6 +477,8 @@ def plot_summary_wfd_norm(wfda, conf_df,
         To plot cumulative results. The default is False.
     dbNorm: str, optional.
       OS name to normalize the results
+    norm_mode: str, optional.
+      Type of normalization (percent, ratio)
 
     Returns
     -------
@@ -492,8 +494,8 @@ def plot_summary_wfd_norm(wfda, conf_df,
                         dataCol='dbName',
                         ccols=['nsn_cosmo'],
                         err_ccols=['err_nsn_cosmo'],
-                        cumul=cumul)
-        print(wfd)
+                        cumul=cumul,norm_mode=norm_mode)
+        #print(wfd)
 
     fig, ax = plt.subplots(figsize=(18, 8))
     fig.subplots_adjust(right=0.75)
@@ -517,6 +519,14 @@ def plot_summary_wfd_norm(wfda, conf_df,
                     ls=ls, marker=marker, color=color,
                     mfc='None', label=dbNameb)
 
+    #check min, max to use log scale
+    
+    ymin = sel[yvar].min()
+    ymax = sel[yvar].max()
+    
+    if np.abs(ymax/ymin) >= 100:
+        ax.set_yscale("log")
+    
     ax.grid()
     """
     ax.set_ylim([0, None])
@@ -525,6 +535,8 @@ def plot_summary_wfd_norm(wfda, conf_df,
     ax.set_xlim([0.95, 10.05])
     ax.set_xlabel(timescale, fontweight='bold')
     legy = '$\\frac{\Delta N_{SN}}{N_{SN}}$ [%]'
+    if norm_mode == 'ratio':
+        legy = '$\\frac{N_{SN}}{N_{SN}^{ref}}$'
     if dbNorm == 'None':
         legy = '$N_{SN}$'
         if cumul:
@@ -959,7 +971,8 @@ def get_nsn_dec(data, varp='nsn', delta_dec=5., nside=64):
 
 
 def normalize(sela, dbNorm, dataCol,
-              ccols, err_ccols, timescale='year', cumul=False):
+              ccols, err_ccols, timescale='year', 
+              cumul=False,norm_mode='percent'):
     """
 
 
@@ -986,7 +999,7 @@ def normalize(sela, dbNorm, dataCol,
     """
 
     ccols_all = [timescale]+[dataCol]+ccols+err_ccols
-    print('ccols', ccols_all)
+
     selb = sela[ccols_all]
 
     if cumul:
@@ -1018,7 +1031,10 @@ def normalize(sela, dbNorm, dataCol,
     for vvm in ccols:
         colx = '{}_x'.format(vvm)
         coly = '{}_y'.format(vvm)
-        selm[vvm] = k*(selm[colx]-selm[coly])/selm[coly]
+        if norm_mode == 'percent':
+            selm[vvm] = k*(selm[colx]-selm[coly])/selm[coly]
+        if norm_mode=='ratio':
+            selm[vvm] = selm[colx]/selm[coly]
         err_cols_x = 'err_{}_x'.format(vvm)
         err_cols_y = 'err_{}_y'.format(vvm)
         err_cols = 'err_{}'.format(vvm)
