@@ -325,6 +325,25 @@ def slices_ra(data,var='pixDec',varb='Dec',
     return res
 
 def slices_analysis(df,plots,config,varsum):
+    """
+    analyze the slices and plot the result.
+
+    Parameters
+    ----------
+    df : pandas df
+        Data to process.
+    plots : str
+        var to plot.
+    config : str
+        config file (csv).
+    varsum : str
+        variable.
+
+    Returns
+    -------
+    None.
+
+    """
     
     dec_min=-80
     dec_max = 30.
@@ -380,8 +399,6 @@ def slices_analysis(df,plots,config,varsum):
     from sn_tools.sn_utils import clean_level
     
     resfi = clean_level(resfi)
-    
-    print(resfi)
     
     resfi['dbName'] = resfi['dbName'].str.split('_v').str.get(0)
     resfi.to_csv('os_year_types.csv',index=False)
