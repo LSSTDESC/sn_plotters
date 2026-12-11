@@ -417,7 +417,8 @@ def plot_allOS(resdf, config, dataCol='dbName_DD', configCol='dbName',
 
 def plot_allOS_survey(res_csv='smom_final.csv', dbNorm='baseline_v3.4_10yrs',
                       dataCol='dbName', varx='year', vary='MoM_mean',
-                      vary_std='MoM_std',legy='SMoM'):
+                      vary_std='MoM_std',legy='SMoM',
+                      sorter = []):
     """
     Function to plot SMoM (relative or absolute) for the full survey
 
@@ -437,6 +438,9 @@ def plot_allOS_survey(res_csv='smom_final.csv', dbNorm='baseline_v3.4_10yrs',
         y-axis std var. The default is 'MoM_std'.
     legy: str, optional.
         y-axis legend. The default is 'SMoM'
+    sorter: list(str),optional
+        to sort dbs for the display
+        
 
     Returns
     -------
@@ -474,12 +478,18 @@ def plot_allOS_survey(res_csv='smom_final.csv', dbNorm='baseline_v3.4_10yrs',
     mm = dict(zip(spectro_scen,markers[:nspectro]))
     colors = dict(zip(spectro_scen,ccolors[:nspectro]))
     
-    
+   
     for io,spectro in enumerate(spectro_scen):
         ida = sela['spectro'] == spectro
         selb = sela[ida]
         
-        selb = selb.sort_values(by=['MoM_mean'], ascending=False)
+        if sorter:
+            sorterIndex = dict(zip(sorter, range(len(sorter)+1)))
+            selb['db_Rank'] = selb['dbName_plot'].map(sorterIndex)
+            selb = selb.sort_values(by=['db_Rank'])
+        else:
+            selb = selb.sort_values(by=['MoM_mean'], ascending=False)
+        
         """
         pref = '_v3.4_10yrs'
         sela['dbName'] = sela['dbName'].str.split(pref).str[0]
