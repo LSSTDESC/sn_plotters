@@ -896,7 +896,8 @@ def multiplot_dist(sel, yvar='cadence',
         seasons = selb[timescale].unique()
         fig, ax = plt.subplots(figsize=(12, 8))
         fig.subplots_adjust(right=0.80)
-        figtitle = f'{dbName} - {field}'
+        dbName_pl = dbName.split('_v')[0]
+        figtitle = f'{dbName_pl} - {field}'
         fig.suptitle(figtitle)
         for seas in range(1, 11):
             idxb = selb[timescale] == seas
