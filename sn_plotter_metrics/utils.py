@@ -468,13 +468,49 @@ def get_dist(datam, pixRA_mean=-1, pixDec_mean=-1):
 
     data['dist_center'] = np.sqrt(((data['pixRA']-pixRA_center)*np.cos(np.deg2rad(data['pixDec'])))**2
                                   + (data['pixDec']-pixDec_center)**2)
+    
+    data['dist_center'] = angdist(data['pixRA'],data['pixDec'],
+                                   pixRA_center,pixDec_center)
 
     data['pixRA_center'] = pixRA_center
     data['pixDec_center'] = pixDec_center
 
     return data
 
+def angdist(ra_a,dec_a,ra_b,dec_b):
+    """
+    function to estimate the angular distance between two (ra,dec) 
+    positions in the sky
 
+    Parameters
+    ----------
+    ra_a : float
+        RA 1st position.
+    dec_a : float
+        Dec 1st position
+    ra_b : float
+        RA 2nd position.
+    dec_b : float
+        Dec 2nd position.
+
+    Returns
+    -------
+    dist : float
+        distance.
+
+    """
+    da = np.deg2rad(dec_a)
+    db = np.deg2rad(dec_b)
+    alpha_a = np.deg2rad(ra_a)
+    alpha_b = np.deg2rad(ra_b)
+    
+    
+    dist = np.sin(da)*np.sin(db)
+    dist += np.cos(da)*np.cos(db)*np.cos(alpha_a-alpha_b)
+    
+    dist = np.acos(dist)
+    
+    return np.rad2deg(dist)
 def dumpcsv_medcad(metricTot, prefix='metric_summary_DD'):
     """
     Function to dump metric results in csv file
