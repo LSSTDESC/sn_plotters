@@ -439,17 +439,17 @@ def plot_summary_wfd(wfda, conf_df, timescale='season',
     #    0.1, 1.1), ncol=3, fontsize=15, frameon=False)
     ax.legend(loc='upper center',
               bbox_to_anchor=(1.20, 0.7),
-              ncol=1, fontsize=12, frameon=False)
+              ncol=1, fontsize=15, frameon=False)
     if cumul:
         xmin, xmax = ax.get_xlim()
 
         color = 'dimgrey'
         color = 'darkorange'
-        nsn = 0.8e6
+        nsn = 0.7e6
         ax.plot([xmin, xmax], [nsn, nsn],
                 color=color, lw=2, linestyle='solid')
         #ax.text(5, 1.02e6, '1 million SNe Ia', color=color, fontsize=12)
-        ax.text(5, 0.81e6, '800k SNe Ia', color=color, fontsize=12)
+        ax.text(5, 0.71e6, '700k SNe Ia', color=color, fontsize=12)
         nsn = 200000
         ax.plot([xmin, xmax], [nsn, nsn],
                 color=color, lw=2, linestyle='solid')
@@ -524,9 +524,10 @@ def plot_summary_wfd_norm(wfda, conf_df,
     ymin = sel[yvar].min()
     ymax = sel[yvar].max()
     
+    """
     if np.abs(ymax/ymin) >= 100:
         ax.set_yscale("log")
-    
+    """
     ax.grid()
     """
     ax.set_ylim([0, None])
@@ -543,14 +544,15 @@ def plot_summary_wfd_norm(wfda, conf_df,
             legy = '$\Sigma N_{SN}$'
         fig.suptitle('{}'.format(figtit))
     else:
-        fig.suptitle('ref: {} \n {}'.format(dbNorm, figtit))
+        dbNorm_pl = dbNorm.split('_v')[0]
+        fig.suptitle('ref: {} \n {}'.format(dbNorm_pl, figtit))
     ax.set_ylabel(legy)
     # 0, 1.15 for multiple OS
     # ax.legend(loc='upper left', bbox_to_anchor=(
     #    0.1, 1.1), ncol=3, fontsize=15, frameon=False)
     ax.legend(loc='upper center',
               bbox_to_anchor=(1.20, 0.7),
-              ncol=1, fontsize=12, frameon=False)
+              ncol=1, fontsize=15, frameon=False)
     """
     if cumul:
         xmin, xmax = ax.get_xlim()
@@ -1015,9 +1017,10 @@ def normalize(sela, dbNorm, dataCol,
 
     vv = selm[idx]
 
+    """
     for i, row in vv.iterrows():
         print(row)
-
+    """
     """
     print('merging')
     thecols = ['year', 'dbName_x', 'dbName_y',

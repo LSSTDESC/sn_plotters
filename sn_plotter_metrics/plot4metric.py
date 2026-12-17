@@ -779,6 +779,7 @@ def plotMollview_seasons(nside, data, dbName,
     """
 
     numfigb = numfig
+    
     for season in seasons:
         fig, ax = plt.subplots(figsize=(12, 9))
         ax.axis('off')
@@ -788,7 +789,12 @@ def plotMollview_seasons(nside, data, dbName,
         xmax = np.max(sels[yvar])
         tit = dbName + ' - {} {}'.format(timescale, season)
         if isinstance(season,str):
-            tit = dbName + ' - {}'.format(season)
+            seasb = season
+            if seasb != '10yrs':
+                seasb = season.split('_')
+                seasb = list(map(lambda it: 'Y{}'.format(it), seasb))
+                seasb = '_'.join(seasb)
+            tit = dbName + ' - {}'.format(seasb)
         tit += '\n {}'.format(yleg)
         
         print('plot',season,len(sels))
