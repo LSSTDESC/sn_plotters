@@ -771,3 +771,53 @@ def get_df_diff(sel,dbNames,seasons,vv,timescale='year'):
     ddb[timescale] = ddb[vtimx]+'_'+ddb[vtimy]
     
     return ddb,dbName,dbName_pl,newvar
+
+def correct_year_frac(sel):
+    """
+    rounding year frac
+
+    Parameters
+    ----------
+    sel : pandas df
+        Data to process.
+
+    Returns
+    -------
+    sel : pandas df
+        Output data.
+
+    """    
+    if 'year_frac' in sel.columns:
+        sel['year_frac'] -= 1
+        sel['year'] = sel['year'].astype(float)
+        sel = sel.round({'year':1,'year_frac':1})
+    
+    return sel
+    
+def sel_years(sel):
+    """
+    year selection
+
+    Parameters
+    ----------
+    sel : pandas df
+        Data to process.
+
+    Returns
+    -------
+    sel : pandas df
+        Data to process.
+
+    """
+    if 'year_frac' in sel.columns:
+        #tag_hotspot(sel)
+
+        #plot_nvisits_cumsum(sel)
+
+        #remove hot spots
+        print(sel[['year_frac','year']])
+
+        idx = sel['year_frac'] == sel['year']
+        sel = sel[idx]
+        
+    return sel
