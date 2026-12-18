@@ -711,3 +711,63 @@ def plot_slices_db(res,xvar='Dec_min',xleg='Dec [deg]',yvar='nvisits',
         ax.grid(visible=True)
         ax.legend(bbox_to_anchor=(1.0, 0.7),
                   ncol=1, fontsize=15, frameon=False)
+        
+def get_df_diff(sel,dbNames,seasons,vv,timescale='year'):
+    """
+    get the difference between two OS results
+
+    Parameters
+    ----------
+    sel : pandas df
+        Data to process.
+    dbNames : list(str)
+        OS to consider.
+    seasons : list(int)
+        Seasons.
+    vv : str
+        df variable to consider.
+    timescale : str. Optional.
+        time scale (year/season). The default is 'year'
+
+    Returns
+    -------
+    ddb : pandas df
+        output df.
+    dbName : str
+        the resulting dbName (dbNamea-dbN?ameb).
+    newvar : str
+        new var name in ddb.
+
+    """
+    print('allllllllll',seasons)
+    dd = {}
+    sel['dbName_pl'] = sel['dbName'].str.split('_v').str.get(0)
+    print(sel[['dbName',timescale]])
+    for i,dbName in enumerate(dbNames):
+        idxa = sel['dbName'] == dbName
+        idxa &= sel[timescale] == seasons[dbName]
+        dd[i] = pd.DataFrame(sel[idxa])
+        print('allllooooo',i,dbName,len(dd[i]),seasons[dbName])
+      
+    """
+    ddb = dd[0].merge(dd[1],left_on=['healpixID',timescale],
+                      right_on=['healpixID',timescale])
+    """
+    ddb = dd[0].merge(dd[1],left_on=['healpixID'],
+                      right_on=['healpixID'])
+    
+    newvar = 'delta_{}'.format(vv)
+    ddb[newvar] = ddb['{}_x'.format(vv)]-ddb['{}_y'.format(vv)]
+    dbNa = ddb['dbName_x'].unique()[0]
+    dbNb = ddb['dbName_y'].unique()[0]
+    dbName = '{}-{}'.format(dbNa,dbNb)
+    dbNa_pl = ddb['dbName_pl_x'].unique()[0]
+    dbNb_pl = ddb['dbName_pl_y'].unique()[0]
+    dbName_pl = '{}-{}'.format(dbNa_pl,dbNb_pl)
+    vtimx = '{}_x'.format(timescale)
+    vtimy = '{}_y'.format(timescale)
+    ddb[vtimx] = ddb[vtimx].astype(str)
+    ddb[vtimy] = ddb[vtimy].astype(str)
+    ddb[timescale] = ddb[vtimx]+'_'+ddb[vtimy]
+    
+    return ddb,dbName,dbName_pl,newvar
